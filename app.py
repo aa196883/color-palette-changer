@@ -155,6 +155,22 @@ def create_app(config=None):
         return send_file(palette_path(identifier), mimetype='application/json',
                          as_attachment=request.args.get('download') == '1')
 
+    @app.delete('/api/palettes/<identifier>')
+    def delete_palette(identifier):
+        palette_path(identifier)  # Validate the ID and require an existing palette.
+        # Remove both copies of an unchanged draft ID, preventing it resurfacing.
+        targets = []
+        for folder in (folders['palettes'], folders['drafts']):
+            path = folder / f'{identifier}.json'
+            if path.exists():
+                targets.append(find_file(folder, path.name))
+                preview = path.with_suffix('.png')
+                if preview.exists():
+                    targets.append(find_file(folder, preview.name))
+        for path in targets:
+            path.unlink()
+        return '', 204
+
     @app.post('/api/palettes/<identifier>/save')
     def save_palette(identifier):
         path = palette_path(identifier)

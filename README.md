@@ -64,6 +64,12 @@ using previews. Saved resources survive application restarts.
 
 ### REST endpoints
 
+Both palette pickers have a round × button for deletion. Confirming the dialog
+permanently removes the palette JSON and PNG preview, including any draft copy
+with the same ID. Cancel or Escape keeps the palette. Other palettes and mapped
+images remain available. The API exposes this as `DELETE /api/palettes/<id>`
+(204 on success, 404 if missing).
+
 All errors return JSON with an `error` message and an appropriate HTTP status.
 POST bodies are JSON except for image uploads. IDs are opaque; use the returned
 IDs and URLs rather than constructing filesystem paths.

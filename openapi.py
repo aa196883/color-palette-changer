@@ -78,6 +78,11 @@ def openapi_document() -> dict:
             },
             "/api/palettes/{id}": {
                 "parameters": [{"$ref": "#/components/parameters/PaletteId"}],
+                "delete": {
+                    "summary": "Permanently delete a palette and its PNG preview",
+                    "description": "Removes saved and draft copies sharing this ID. Other palettes and mapped images are retained.",
+                    "responses": {"204": {"description": "Palette deleted"}, "404": {"$ref": "#/components/responses/NotFound"}},
+                },
                 "get": {
                     "summary": "Get a palette JSON document",
                     "parameters": [{"$ref": "#/components/parameters/Download"}],

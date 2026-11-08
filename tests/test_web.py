@@ -40,6 +40,31 @@ def test_gui_and_assets(client):
     assert client.get('/static/style.css').status_code == 200
 
 
+@pytest.mark.parametrize('saved', [False, True])
+def test_delete_palette_removes_files_and_does_not_resurface(client, tmp_path, saved):
+    identifier, _ = generate(client)
+    other, _ = generate(client)
+    if saved:
+        client.post(f'/api/palettes/{identifier}/save')
+    response = client.delete(f'/api/palettes/{identifier}')
+    assert response.status_code == 204
+    assert response.data == b''
+    for folder in ('palettes', '.cache/web-drafts'):
+        for suffix in ('.png', '.json'):
+            assert not (tmp_path / folder / (identifier + suffix)).exists()
+    assert client.get(f'/api/palettes/{identifier}').status_code == 404
+    assert client.delete(f'/api/palettes/{identifier}').status_code == 404
+    with client.get(f'/api/palettes/{other}') as remaining:
+        assert remaining.status_code == 200
+
+
+def test_delete_palette_rejects_path_traversal(client, tmp_path):
+    outside = tmp_path / 'private.json'
+    outside.write_text('{}')
+    assert client.delete('/api/palettes/..%5Cprivate').status_code == 404
+    assert outside.exists()
+
+
 def test_palette_format_determinism_save_and_download(client, tmp_path):
     identifier, data = generate(client, seed='#336699', palette_size=5, lightness_step=0.08)
     assert set(data) == {'colors', 'seed', 'color_space', 'step_values', 'palette_size'}

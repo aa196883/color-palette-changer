@@ -9,7 +9,7 @@ let palettes = [];
 
 async function api(url, options = {}) {
   const response = await fetch(url, options);
-  const data = await response.json();
+  const data = response.status === 204 ? null : await response.json();
   if (!response.ok) throw new Error(data.error || 'Request failed.');
   return {data, response};
 }
@@ -48,6 +48,7 @@ function renderPaletteSnapshots(selectedId, selectId = 'palette-select', contain
     container.append(empty); return;
   }
   palettes.forEach(palette => {
+    const card = document.createElement('div'); card.className = 'palette-card';
     const option = document.createElement('button');
     option.type = 'button'; option.className = 'palette-snapshot';
     option.dataset.paletteId = palette.id; option.setAttribute('role', 'option');
@@ -65,9 +66,45 @@ function renderPaletteSnapshots(selectedId, selectId = 'palette-select', contain
       $(selectId).value = palette.id;
       $(selectId).dispatchEvent(new Event('change'));
     };
-    container.append(option);
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'palette-delete'; remove.textContent = '×';
+    remove.setAttribute('aria-label', `Delete palette ${palette.name || palette.id}`);
+    remove.title = 'Delete palette';
+    remove.onclick = () => {
+      pendingDeletion = palette;
+      $('delete-palette-name').textContent = palette.name || palette.id;
+      $('delete-palette-dialog').showModal();
+    };
+    card.append(option, remove);
+    container.append(card);
   });
 }
+
+let pendingDeletion = null;
+$('delete-palette-cancel').onclick = () => $('delete-palette-dialog').close();
+$('delete-palette-confirm').onclick = () => {
+  const palette = pendingDeletion;
+  $('delete-palette-dialog').close();
+  run(async () => {
+    await api(`/api/palettes/${encodeURIComponent(palette.id)}`, {method: 'DELETE'});
+    palettes = palettes.filter(item => item.id !== palette.id);
+    for (const kind of ['generated', 'augmentation']) {
+      const preview = kind === 'generated' ? generatedPalette : augmentedPalette;
+      if (preview?.id !== palette.id) continue;
+      if (kind === 'generated') generatedPalette = null;
+      else augmentedPalette = null;
+      const prefix = kind === 'generated' ? 'palette-' : 'augmentation-';
+      const empty = document.createElement('p'); empty.textContent = 'No palette generated.';
+      $(kind === 'generated' ? 'swatches' : 'augmentation-swatches').replaceChildren(empty);
+      $(`${prefix}detail`).textContent = '';
+      $(`${prefix}download`).hidden = true;
+    }
+    if (lastAugmentation?.sourceId === palette.id) lastAugmentation = null;
+    if (lastMapping?.palette_id === palette.id) lastMapping = null;
+    await refresh();
+    status('Palette deleted.');
+  });
+};
 
 async function refresh() {
   const [paletteResponse, imageResponse] = await Promise.all([api('/api/palettes'), api('/api/images')]);
