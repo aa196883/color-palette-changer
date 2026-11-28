@@ -166,7 +166,7 @@ async function generate(reroll) {
     } : {})
   }));
   showPalette(data, response.headers.get('X-Palette-ID'), false, 'generated');
-  await refresh(); status('Palette ready. Save it to your library or reroll the seed.');
+  await refresh(); status('Palette ready.');
 }
 
 function optionalNumber(id) {
@@ -189,15 +189,12 @@ async function augment() {
   const {data, response} = await api(`api/palettes/${encodeURIComponent(sourceId)}/augment`, post(parameters));
   lastAugmentation = {sourceId, parameters};
   showPalette(data, response.headers.get('X-Palette-ID'), false, 'augmentation');
-  await refresh(); status('Augmented palette ready. Adjust the steps or save it.');
+  await refresh(); status('Augmented palette ready.');
 }
 
 function updateGenerationMode() {
   const complementary = $('generation-mode').value === 'complementary';
   ['lightness', 'red', 'yellow'].forEach(id => { $(id).disabled = complementary; });
-  $('generation-help').textContent = complementary
-    ? 'Complementary uses seed lightness and a new random line on each generation. Step values are ignored.'
-    : 'Analogous uses the seed color and step values.';
 }
 
 async function savePalette(preview, nameField) {
@@ -216,7 +213,7 @@ async function savePalette(preview, nameField) {
   renderPaletteSnapshots(data.id, 'palette-select', 'palette-snapshots');
   renderPaletteSnapshots($('augmentation-source').value, 'augmentation-source', 'augmentation-palette-snapshots');
   renderPalettePreview(saved, data.id, preview.kind);
-  await refresh(); status('Palette saved to palettes/. Download JSON to keep another copy.');
+  await refresh(); status('Palette saved.');
 }
 
 function showOriginal() {
@@ -234,7 +231,7 @@ async function map(reroll) {
   $('palette-select').value = parameters.palette_id; $('mode').value = parameters.image_mapping;
   $('result').src = data.url; $('result').hidden = false; $('result-empty').hidden = true;
   $('image-download').href = data.url + '?download=1'; $('image-download').hidden = false;
-  status('Mapping ready. Save this image or reroll its color assignment.');
+  status('Mapping ready.');
 }
 
 $('generation-mode').addEventListener('change', updateGenerationMode);
@@ -275,6 +272,6 @@ $('map-reroll').onclick = () => run(() => map(true));
 $('map-save').onclick = () => run(async () => {
   const {data} = await api(`api/images/${encodeURIComponent(currentMapping.id)}/save`, {method: 'POST'});
   currentMapping = data; $('image-download').href = data.url + '?download=1';
-  await refresh(); status('Image saved to outputs/. Download PNG to keep another copy.');
+  await refresh(); status('Image saved.');
 });
-run(async () => { await refresh(); status('Generate a palette or choose one from your library.'); });
+run(async () => { await refresh(); status(''); });

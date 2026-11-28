@@ -9,20 +9,18 @@
 <body>
 <header><span class="eyebrow">COLOR PALETTE CHANGER</span><h1>Palette Studio<span>.</span></h1></header>
 <main>
-  <p id="status" role="status" aria-live="polite">Generate a palette or choose one from your library.</p>
+  <p id="status" role="status" aria-live="polite"></p>
   <section>
-    <div class="heading"><span class="number">01</span><h2>Generate palette</h2></div>
+    <div class="heading"><h2>Generate palette</h2></div>
     <form id="generate-form">
       <div class="fields">
-        <label>Generation mode<select id="generation-mode" aria-describedby="generation-help"><option value="analogous">Analogous</option><option value="complementary">Complementary</option></select></label>
-        <label>Seed color<input id="seed" placeholder="Random · or #336699" pattern="#?[0-9a-fA-F]{6}" aria-describedby="seed-help"></label>
+        <label>Generation mode<select id="generation-mode"><option value="analogous">Analogous</option><option value="complementary">Complementary</option></select></label>
+        <label>Seed color<input id="seed" placeholder="Random · or #336699" pattern="#?[0-9a-fA-F]{6}"></label>
         <label>Colors<input id="size" type="number" min="1" max="256" value="5" required></label>
         <label>Lightness step<input id="lightness" type="number" min="-1" max="1" step="any" value="0.08" required></label>
         <label>Green / red step<input id="red" type="number" min="-1" max="1" step="any" value="0.02" required></label>
         <label>Blue / yellow step<input id="yellow" type="number" min="-1" max="1" step="any" value="0.02" required></label>
       </div>
-      <p class="hint" id="seed-help">Leave the seed blank for a random color. Reroll picks a new seed.</p>
-      <p class="hint" id="generation-help">Analogous uses the seed color and step values.</p>
       <label class="palette-name">Palette name before saving<input id="palette-name" placeholder="Optional filename"></label>
       <button type="submit">Generate palette</button>
     </form>
@@ -31,7 +29,7 @@
     <div class="actions"><button id="palette-reroll" class="secondary" disabled>Reroll seed</button><button id="palette-save" disabled>Save palette</button><a id="palette-download" hidden download>Download JSON ↓</a></div>
   </section>
   <section>
-    <div class="heading"><span class="number">02</span><h2>Augment palette</h2></div>
+    <div class="heading"><h2>Augment palette</h2></div>
     <form id="augmentation-form">
       <div class="augmentation-picker">
         <span id="augmentation-source-label" class="field-label">Source palette</span>
@@ -46,7 +44,6 @@
         <label>Green / red step<input id="augmentation-red" type="number" min="-1" max="1" step="any" placeholder="Random"></label>
         <label>Blue / yellow step<input id="augmentation-yellow" type="number" min="-1" max="1" step="any" placeholder="Random"></label>
       </div>
-      <p class="hint">Each source color gets a coherent analogous sub-palette. Leave steps blank to choose one shared set of small random steps.</p>
       <button type="submit">Augment palette</button>
     </form>
     <div id="augmentation-swatches" class="swatches"><p>No augmented palette generated.</p></div>
@@ -55,7 +52,7 @@
     <div class="actions"><button id="augmentation-reroll" class="secondary" type="button" disabled>Reroll steps</button><button id="augmentation-save" disabled type="button">Save palette</button><a id="augmentation-download" hidden download>Download JSON</a></div>
   </section>
   <section>
-    <div class="heading"><span class="number">03</span><h2>Map image</h2></div>
+    <div class="heading"><h2>Map image</h2></div>
     <div class="fields mapping-fields">
       <label class="palette-choice">Palette
         <select id="palette-select" hidden><option value="">Choose a palette</option></select>
@@ -70,9 +67,8 @@
     <button id="map">Map colors</button>
     <div class="comparison"><figure><figcaption>Original</figcaption><div class="image-frame"><img id="original" alt="Selected source image" hidden><span id="original-empty">Select or upload an image</span></div></figure><figure><figcaption>Color mapped</figcaption><div class="image-frame"><img id="result" alt="Image recolored with the selected palette" hidden><span id="result-empty">Your preview will appear here</span></div></figure></div>
     <div class="actions"><button id="map-reroll" class="secondary" disabled>Reroll mapping</button><button id="map-save" disabled>Save image</button><a id="image-download" hidden download>Download PNG ↓</a></div>
-    <p class="hint">Mapping rerolls keep the same image and palette. Some assignments may look the same.</p>
   </section>
-</main><footer>Saved palettes and images stay in your local library.</footer>
+</main>
 <dialog id="delete-palette-dialog" aria-labelledby="delete-palette-title" aria-describedby="delete-palette-description">
   <h2 id="delete-palette-title">Delete palette?</h2>
   <p id="delete-palette-name"></p>
