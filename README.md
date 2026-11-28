@@ -17,6 +17,11 @@ Generate a palette as a PNG preview and reusable JSON definition, then recolor a
 
 CLI relative paths are based on the current working directory. Generated `palettes/`, `outputs/`, and `.cache/` files are ignored by Git.
 
+## VPS deployment
+
+The live service is available at https://adelaly.com/color-palette-changer/.
+See [deployment notes](deploy/README.md) for service management, storage, and updates.
+
 ## Setup
 
 Install the Python dependencies:

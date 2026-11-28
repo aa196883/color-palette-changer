@@ -40,6 +40,14 @@ def test_gui_and_assets(client):
     assert client.get('/static/style.css').status_code == 200
 
 
+@pytest.mark.parametrize('prefix', ['', '/color-palette-changer'])
+@pytest.mark.parametrize('path', ['/openapi.json', '/api/openapi.json'])
+def test_openapi_server_matches_mount(client, prefix, path):
+    response = client.get(path, environ_overrides={'SCRIPT_NAME': prefix})
+    assert response.status_code == 200
+    assert response.json['servers'] == [{'url': prefix or '/'}]
+
+
 @pytest.mark.parametrize('saved', [False, True])
 def test_delete_palette_removes_files_and_does_not_resurface(client, tmp_path, saved):
     identifier, _ = generate(client)

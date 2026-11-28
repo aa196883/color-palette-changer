@@ -108,7 +108,9 @@ def create_app(config=None):
     @app.get('/openapi.json')
     @app.get('/api/openapi.json')
     def openapi_spec():
-        return jsonify(openapi_document())
+        document = openapi_document()
+        document['servers'] = [{'url': request.script_root or '/'}]
+        return jsonify(document)
 
     @app.get('/api/palettes')
     def list_palettes():

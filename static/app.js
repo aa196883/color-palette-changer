@@ -86,7 +86,7 @@ $('delete-palette-confirm').onclick = () => {
   const palette = pendingDeletion;
   $('delete-palette-dialog').close();
   run(async () => {
-    await api(`/api/palettes/${encodeURIComponent(palette.id)}`, {method: 'DELETE'});
+    await api(`api/palettes/${encodeURIComponent(palette.id)}`, {method: 'DELETE'});
     palettes = palettes.filter(item => item.id !== palette.id);
     for (const kind of ['generated', 'augmentation']) {
       const preview = kind === 'generated' ? generatedPalette : augmentedPalette;
@@ -107,7 +107,7 @@ $('delete-palette-confirm').onclick = () => {
 };
 
 async function refresh() {
-  const [paletteResponse, imageResponse] = await Promise.all([api('/api/palettes'), api('/api/images')]);
+  const [paletteResponse, imageResponse] = await Promise.all([api('api/palettes'), api('api/images')]);
   const savedPalettes = paletteResponse.data.palettes;
   const drafts = palettes.filter(palette => !palette.saved && !savedPalettes.some(saved => saved.id === palette.id));
   palettes = [...savedPalettes, ...drafts];
@@ -132,7 +132,7 @@ function renderPalettePreview(data, id, kind) {
     const text = document.createElement('span'); text.textContent = color; swatch.append(text); swatches.append(swatch);
   });
   $(`${prefix}detail`).textContent = `${data.palette_size} colors · Seed ${data.seed || 'not recorded'}`;
-  $(`${prefix}download`).href = `/api/palettes/${encodeURIComponent(id)}?download=1`;
+  $(`${prefix}download`).href = `api/palettes/${encodeURIComponent(id)}?download=1`;
   $(`${prefix}download`).hidden = false;
 }
 
@@ -156,7 +156,7 @@ function showPalette(data, id, saved = false, kind = 'generated') {
 
 async function generate(reroll) {
   const mode = $('generation-mode').value;
-  const {data, response} = await api('/api/palettes', post({
+  const {data, response} = await api('api/palettes', post({
     mode,
     seed: reroll ? null : $('seed').value.trim() || null,
     palette_size: Number($('size').value),
@@ -186,7 +186,7 @@ async function augment() {
     ...(greenRed === undefined ? {} : {green_red_step: greenRed}),
     ...(blueYellow === undefined ? {} : {blue_yellow_step: blueYellow})
   };
-  const {data, response} = await api(`/api/palettes/${encodeURIComponent(sourceId)}/augment`, post(parameters));
+  const {data, response} = await api(`api/palettes/${encodeURIComponent(sourceId)}/augment`, post(parameters));
   lastAugmentation = {sourceId, parameters};
   showPalette(data, response.headers.get('X-Palette-ID'), false, 'augmentation');
   await refresh(); status('Augmented palette ready. Adjust the steps or save it.');
@@ -204,7 +204,7 @@ async function savePalette(preview, nameField) {
   const oldId = preview.id;
   const name = $(nameField).value.trim();
   const options = name ? post({name}) : {method: 'POST'};
-  const {data} = await api(`/api/palettes/${encodeURIComponent(oldId)}/save`, options);
+  const {data} = await api(`api/palettes/${encodeURIComponent(oldId)}/save`, options);
   palettes = palettes.filter(palette => palette.id !== oldId);
   const saved = {...preview, ...data, id: data.id, saved: true};
   if (preview.kind === 'augmentation') augmentedPalette = saved;
@@ -228,7 +228,7 @@ function showOriginal() {
 async function map(reroll) {
   const parameters = reroll ? lastMapping : {palette_id: $('palette-select').value, image_id: $('image-select').value, image_mapping: $('mode').value};
   if (!parameters.palette_id || !parameters.image_id) throw new Error('Choose a palette and an image first.');
-  const {data} = await api('/api/mappings', post(parameters));
+  const {data} = await api('api/mappings', post(parameters));
   lastMapping = {...parameters}; currentMapping = data;
   $('image-select').value = parameters.image_id; showOriginal();
   $('palette-select').value = parameters.palette_id; $('mode').value = parameters.image_mapping;
@@ -247,7 +247,7 @@ $('augmentation-reroll').onclick = () => run(async () => {
   if (!lastAugmentation) return;
   $('augmentation-source').value = lastAugmentation.sourceId;
   $('augmentation-factor').value = lastAugmentation.parameters.factor;
-  const {data, response} = await api(`/api/palettes/${encodeURIComponent(lastAugmentation.sourceId)}/augment`, post(lastAugmentation.parameters));
+  const {data, response} = await api(`api/palettes/${encodeURIComponent(lastAugmentation.sourceId)}/augment`, post(lastAugmentation.parameters));
   showPalette(data, response.headers.get('X-Palette-ID'), false, 'augmentation');
   await refresh(); status('Augmented palette rerolled.');
 });
@@ -255,7 +255,7 @@ $('augmentation-save').onclick = () => run(() => savePalette(augmentedPalette, '
 $('palette-select').onchange = () => run(async () => {
   const id = $('palette-select').value;
   if (!id) { status('Choose a palette to map.'); return; }
-  await api(`/api/palettes/${encodeURIComponent(id)}`);
+  await api(`api/palettes/${encodeURIComponent(id)}`);
   $('augmentation-source').value = id;
   renderPaletteSnapshots(id, 'palette-select', 'palette-snapshots');
   renderPaletteSnapshots(id, 'augmentation-source', 'augmentation-palette-snapshots'); status('Palette selected.');
@@ -267,13 +267,13 @@ $('image-select').onchange = showOriginal;
 $('upload').onchange = () => run(async () => {
   const file = $('upload').files[0]; if (!file) return;
   const form = new FormData(); form.append('image', file);
-  const {data} = await api('/api/images', {method: 'POST', body: form});
+  const {data} = await api('api/images', {method: 'POST', body: form});
   await refresh(); $('image-select').value = data.id; showOriginal(); $('upload').value = ''; status('Image uploaded and ready to map.');
 });
 $('map').onclick = () => run(() => map(false));
 $('map-reroll').onclick = () => run(() => map(true));
 $('map-save').onclick = () => run(async () => {
-  const {data} = await api(`/api/images/${encodeURIComponent(currentMapping.id)}/save`, {method: 'POST'});
+  const {data} = await api(`api/images/${encodeURIComponent(currentMapping.id)}/save`, {method: 'POST'});
   currentMapping = data; $('image-download').href = data.url + '?download=1';
   await refresh(); status('Image saved to outputs/. Download PNG to keep another copy.');
 });
