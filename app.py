@@ -24,7 +24,7 @@ def create_app(config=None):
     app.config.update(config or {})
     root = Path(app.config['DATA_DIR']).resolve()
     folders = {key: root / value for key, value in {
-        'palettes': 'palettes', 'inputs': 'inputs', 'outputs': 'outputs',
+        'palettes': 'palettes', 'inputs': 'inputs/images', 'outputs': 'outputs',
         'drafts': '.cache/web-drafts'}.items()}
     for folder in folders.values():
         folder.mkdir(parents=True, exist_ok=True)

@@ -8,14 +8,15 @@ Generate a palette as a PNG preview and reusable JSON definition, then recolor a
 
 | Location | Purpose |
 | --- | --- |
-| `inputs/` | Source images: `lenna.png` and `witch_shelf.png`. |
+| `inputs/images/` | Source images for recoloring. |
+| `inputs/palettes/` | Source images for palette extraction. |
 | `palettes/` | Generated palette PNG previews and JSON definitions. |
 | `outputs/` | Recolored images. |
 | `.cache/` | Reusable NumPy image mapping intermediates. |
 | `assets/` | Committed examples displayed below. |
 | `tests/` | Automated tests. |
 
-CLI relative paths are based on the current working directory. Generated `palettes/`, `outputs/`, and `.cache/` files are ignored by Git.
+CLI relative paths are based on the current working directory. All files under `inputs/` and generated `palettes/`, `outputs/`, and `.cache/` files are ignored by Git.
 
 ## VPS deployment
 
@@ -57,12 +58,12 @@ The API, like the CLI, defaults all steps to zero. A palette seed is a hex
 color, not a numeric random-generator seed.
 
 The web app resolves storage relative to `app.py` (independent of the working
-directory). Existing CLI palettes in `palettes/` and images in `inputs/` and
+directory). Existing CLI palettes in `palettes/` and images in `inputs/images/` and
 `outputs/` appear automatically. The mapping source selector uses eligible files
-from `inputs/` only; files over the 4-million-pixel limit are omitted. Generated
+from `inputs/images/` only; files over the 4-million-pixel limit are omitted. Generated
 previews live in `.cache/web-drafts/`;
 Save copies them into `palettes/` or `outputs/`. Only saved items appear in the
-library. Uploaded images are immediately stored in `inputs/` as RGB PNGs with
+library. Uploaded images are immediately stored in `inputs/images/` as RGB PNGs with
 unique names. Drafts remain available by ID until you remove their files; they
 are not automatically expired. You can clear `.cache/web-drafts/` when no longer
 using previews. Saved resources survive application restarts.
@@ -215,11 +216,40 @@ OKlab samples are not constrained during stepping. Each sample is converted back
 
 This is channel clipping, with no step reduction, resampling, or hue-preserving gamut mapping. Large steps can change the apparent hue, destroy equal spacing, and produce duplicate colors. Duplicates are retained, so the requested palette size counts entries, not necessarily distinct colors. The committed example has several identical `#ff0000` entries for this reason.
 
+## Extract a Palette from an Image
+
+```bash
+python palette_extraction.py seaside_serenity.png
+```
+
+Relative filenames resolve under `inputs/palettes/`; absolute paths also work.
+The command writes `palettes/seaside_serenity.png` and matching JSON. Use
+`-o palettes/custom.png` to change the destination. Extracted palettes work with
+both existing image mappers and appear in the web palette library.
+
+Extraction has no target color count. `COLOR_DISTANCE_THRESHOLD = 0.05` in
+`palette_extraction.py` groups colors by Euclidean distance in OKlab. Increase
+it for fewer colors, or decrease it to retain finer differences. The most
+frequent remaining RGB color represents each group; all colors within the
+threshold of that representative are removed from consideration. Representatives
+stay fixed, so nearby colors cannot chain together across a gradient. Output
+colors are present in the source and are separated by more than the threshold.
+Frequency ties use RGB order. Fully transparent pixels are ignored; partially
+transparent pixels use their stored RGB without background compositing.
+
+The five-color `seaside_serenity.png` sample yields five colors at the default
+threshold. Photos can yield many more, including rare distinct colors; no
+resizing or noise filtering is applied. Large images with many unique colors
+cost more time and memory. The Python function `extract_palette(path)` accepts
+an ordinary filesystem path and returns a list of hex colors. JSON retains the
+shared schema, with the first color as `seed` and zero steps for compatibility;
+these fields do not describe or reproduce extraction.
+
 ## Map an Image
 
-Source images are stored in `inputs/`, including `lenna.png` and `witch_shelf.png`.
-Relative `--input-image` paths are resolved inside `inputs/` in the current working directory;
-provide the filename without the `inputs/` prefix. Absolute image paths are also supported.
+Source images are stored in `inputs/images/`, including `lenna.png` and `witch_shelf.png`.
+Relative `--input-image` paths are resolved inside `inputs/images/` in the current working directory;
+provide the filename without the `inputs/images/` prefix. Absolute image paths are also supported.
 
 Map an input image with brightness-based mapping:
 
@@ -315,7 +345,7 @@ Use `-f` (or `--augmentation-factor`) to set `f`; it must be at least 1.
 
 Image mapping options:
 
-- `--input-image`: source image path relative to `inputs/`, or an absolute path.
+- `--input-image`: source image path relative to `inputs/images/`, or an absolute path.
 - `--palette`: palette JSON file.
 - `--image-mapping`: mapping strategy, either `grayscaled` or `oklab-clusters`.
 - `-o`, `--output`: output image path. If omitted, the file is written under `outputs/`.

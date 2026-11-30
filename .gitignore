@@ -4,4 +4,5 @@ __pycache__/
 .pytest_cache/
 outputs/
 .cache/
-inputs/
+# Local mapping and palette-extraction source images (all nested files).
+/inputs/

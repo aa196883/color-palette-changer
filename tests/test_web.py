@@ -40,6 +40,13 @@ def test_gui_and_assets(client):
     assert client.get('/static/style.css').status_code == 200
 
 
+def test_palette_source_images_are_not_mapping_inputs(client, tmp_path):
+    folder = tmp_path / 'inputs' / 'palettes'
+    folder.mkdir()
+    Image.new('RGB', (2, 2)).save(folder / 'swatches.png')
+    assert client.get('/api/images').json['images'] == []
+
+
 @pytest.mark.parametrize('prefix', ['', '/color-palette-changer'])
 @pytest.mark.parametrize('path', ['/openapi.json', '/api/openapi.json'])
 def test_openapi_server_matches_mount(client, prefix, path):
@@ -170,7 +177,7 @@ def test_file_access_is_confined(client, tmp_path):
 
 
 def test_existing_cli_files_are_listed(client, tmp_path):
-    Image.new('RGB', (2, 2)).save(tmp_path / 'inputs' / 'existing.png')
+    Image.new('RGB', (2, 2)).save(tmp_path / 'inputs' / 'images' / 'existing.png')
     (tmp_path / 'palettes' / 'existing.json').write_text(json.dumps({'colors': ['#112233'], 'palette_size': 1}))
     (tmp_path / 'palettes' / 'broken.json').write_text('bad')
     assert client.get('/api/palettes').json['palettes'][0]['id'] == 'existing'
