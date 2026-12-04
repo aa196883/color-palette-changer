@@ -115,7 +115,7 @@ Pour le VPS Linux existant, suivre [deploy/README.md](deploy/README.md) :
 installation, service systemd et reverse proxy Nginx. Le point d?entr?e est
 `deploy.wsgi:application`, mont? sous `/color-palette-changer`, avec Gunicorn
 sur `127.0.0.1:8001`. Les donn?es persistantes sont dans
-`/var/lib/color-palette-changer` ; le compte `palette` doit pouvoir y ?crire.
+`/var/lib/color-palette-changer` ; le compte `ubuntu` doit pouvoir y ?crire.
 
 D?ployer aussi `src/` et `frontend/`. Installer `deploy/requirements.lock`,
 ex?cuter les tests puis red?marrer `color-palette-changer`. Adapter les chemins

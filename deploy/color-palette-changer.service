@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=palette
-Group=palette
+User=ubuntu
+Group=ubuntu
 WorkingDirectory=/var/lib/color-palette-changer
 Environment=PYTHONUNBUFFERED=1
 Environment=PYTHONDONTWRITEBYTECODE=1

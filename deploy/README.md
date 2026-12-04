@@ -2,7 +2,7 @@
 
 URL: https://adelaly.com/color-palette-changer/
 
-Gunicorn runs as `palette`, a separate Linux account for this service, listening only on
+Gunicorn runs as `ubuntu`, the same account used to manage application files, listening only on
 127.0.0.1:8001. systemd starts it at boot and restarts it after failure.
 Debug and testing are disabled explicitly. Nginx proxies the full path to the
 DispatcherMiddleware mount in deploy/wsgi.py. JavaScript API paths are relative
@@ -19,9 +19,7 @@ application: visitors can upload, save and delete palettes.
 Initial setup (Ubuntu, checkout at `/home/ubuntu/color-palette-changer`):
 
 ```sh
-sudo apt-get install python3-venv acl nginx
-sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin palette
-sudo setfacl -m u:palette:--x /home/ubuntu
+sudo apt-get install python3-venv nginx
 python3 -m venv .venv
 .venv/bin/python -m pip install -r deploy/requirements.lock
 .venv/bin/python -m pytest -q
@@ -30,7 +28,15 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now color-palette-changer
 ```
 
-The checkout and virtual environment must be readable/traversable by `palette`.
+The checkout and virtual environment must be readable/traversable by `ubuntu`.
+Production data also belongs to `ubuntu:ubuntu`; manual file additions need no
+account switching. Saved palettes (JSON and same-stem PNG) go in
+`/var/lib/color-palette-changer/palettes/`; input images go in
+`/var/lib/color-palette-changer/inputs/images/`.
+
+For an existing deployment previously running as `palette`, stop the service,
+run `sudo chown -R ubuntu:ubuntu /var/lib/color-palette-changer`, install the
+updated unit, run `sudo systemctl daemon-reload`, and start the service.
 Add these locations inside the existing HTTPS server block in
 `/etc/nginx/sites-available/vps` (keep the other application's locations):
 
