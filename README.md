@@ -104,6 +104,11 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
+Le workflow `.github/workflows/ci-cd.yml` lance pytest sur Ubuntu avec Python
+3.12 pour les pushes sur `main`, les pull requests vers `main` et les lancements
+manuels depuis GitHub Actions. Il utilise les images temporaires des tests :
+aucun fichier local ni secret requis. Aucun déploiement automatique pour le moment.
+
 ## D?ploiement
 
 Pour le VPS Linux existant, suivre [deploy/README.md](deploy/README.md) :
