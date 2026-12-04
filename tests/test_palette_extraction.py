@@ -10,10 +10,12 @@ from src.utils import load_palette_json
 
 
 @pytest.fixture
-def seaside():
-    path = Path(__file__).resolve().parents[1] / "inputs/palettes/seaside_serenity.png"
-    if not path.is_file():
-        pytest.skip("Local seaside_serenity.png sample is not installed (inputs are ignored).")
+def seaside(tmp_path):
+    path = tmp_path / "seaside.png"
+    image = Image.new("RGB", (5, 1))
+    image.putdata([(181, 182, 130), (124, 152, 133), (40, 102, 110),
+                   (254, 220, 151), (3, 63, 99)])
+    image.save(path)
     return path
 
 
@@ -27,7 +29,7 @@ def test_seaside_extracts_five_original_colors(seaside):
 def test_seaside_command_exports_compatible_palette(seaside, tmp_path):
     root = Path(__file__).resolve().parents[1]
     output = tmp_path / "extracted.png"
-    subprocess.run([sys.executable, str(root / "main.py"), "--extract-palette", "--input-image", seaside.name,
+    subprocess.run([sys.executable, str(root / "main.py"), "--extract-palette", "--input-image", str(seaside),
                     "-o", str(output)], cwd=root, check=True, capture_output=True)
     palette = load_palette_json(output.with_suffix(".json"))
     assert palette.palette_size == 5

@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +10,44 @@ from src.image_processing import OKlabClustersImageMapping
 from main import build_parser, default_mapped_output_path, generate_palette_command, map_command
 from src.palette import Pallette
 from src.utils import load_palette_json
+
+
+def test_augmentation_cli_exports_palette_without_changing_source(tmp_path):
+    source = tmp_path / "source.json"
+    original = '{"colors": ["#336699", "#aabbcc"], "palette_size": 2}'
+    source.write_text(original, encoding="utf-8")
+    subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parents[1] / "main.py"),
+         "--palette-augmentation", "--palette", str(source), "-f", "3",
+         "-L", "0", "-a", "0", "-b", "0"],
+        cwd=tmp_path, check=True, capture_output=True,
+    )
+    output = tmp_path / "palettes" / "source--augmented-3.png"
+    palette = load_palette_json(output.with_suffix(".json"))
+    assert list(palette.colors) == ["#336699"] * 3 + ["#aabbcc"] * 3
+    assert palette.palette_size == 6
+    with Image.open(output) as image:
+        assert image.size == (720, 120)
+    assert source.read_text(encoding="utf-8") == original
+
+
+def test_augmentation_cli_distinguishes_omitted_steps_from_zero(tmp_path, monkeypatch):
+    from main import augment_palette_command
+
+    source = tmp_path / "source.json"
+    source.write_text('{"colors": ["#336699"], "palette_size": 1}', encoding="utf-8")
+    output = tmp_path / "augmented.png"
+    monkeypatch.setattr("src.palette_generation.random.uniform", lambda low, high: high)
+    parser = build_parser()
+    args = parser.parse_args([
+        "--palette_augmentation", "--palette", str(source), "-f", "3",
+        "-L", "0", "-o", str(output),
+    ])
+    augment_palette_command(args, parser)
+    data = json.loads(output.with_suffix(".json").read_text(encoding="utf-8"))
+    assert data["step_values"] == {"lightness": 0, "a": 0.075, "b": 0.075}
+    assert data["colors"][1] == "#336699"
+    assert len(set(data["colors"])) == 3
 
 
 def test_generate_palette_cli_inputs() -> None:

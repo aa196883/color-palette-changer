@@ -103,6 +103,47 @@ def test_random_seed_is_recorded(client, monkeypatch):
     assert data['seed'] == '#abcdef'
 
 
+def test_augmentation_creates_independent_draft_and_saves(client, tmp_path, monkeypatch):
+    source_id, source = generate(client, seed='#336699', palette_size=2, lightness_step=0.1)
+    monkeypatch.setattr('src.palette_generation.random.uniform', lambda low, high: high)
+    response = client.post(f'/api/palettes/{source_id}/augment', json={
+        'factor': 3, 'lightness_step': 0,
+    })
+    assert response.status_code == 201
+    identifier = response.headers['X-Palette-ID']
+    location = response.headers['Location']
+    data = response.json
+    response.close()
+    assert identifier != source_id
+    assert data['palette_size'] == 6
+    assert data['colors'][1::3] == source['colors']
+    assert data['step_values'] == {'lightness': 0, 'a': 0.075, 'b': 0.075}
+    with client.get(location) as downloaded:
+        assert downloaded.json == data
+    with client.get(f'/api/palettes/{source_id}') as unchanged:
+        assert unchanged.json == source
+    assert client.get('/api/palettes').json['palettes'] == []
+    assert client.post(f'/api/palettes/{identifier}/save').json['saved']
+    assert (tmp_path / 'palettes' / f'{identifier}.png').is_file()
+    assert client.get('/api/palettes').json['palettes'][0]['id'] == identifier
+
+
+@pytest.mark.parametrize('payload', [
+    {}, {'factor': 0}, {'factor': True}, {'factor': 1.5}, {'factor': 129},
+    {'factor': 2, 'lightness_step': float('inf')},
+    {'factor': 2, 'green_red_step': 'bad'},
+    {'factor': 2, 'blue_yellow_step': 2},
+])
+def test_augmentation_rejects_invalid_requests_without_creating_drafts(client, tmp_path, payload):
+    identifier, _ = generate(client, palette_size=2)
+    drafts = tmp_path / '.cache' / 'web-drafts'
+    before = set(drafts.iterdir())
+    response = client.post(f'/api/palettes/{identifier}/augment', json=payload)
+    assert response.status_code == 400
+    assert 'error' in response.json
+    assert set(drafts.iterdir()) == before
+
+
 @pytest.mark.parametrize('generation_mode', ['analogous', 'complementary'])
 @pytest.mark.parametrize('mode', ['grayscaled', 'oklab-clusters'])
 def test_upload_map_reroll_save_and_retrieve(client, tmp_path, mode, generation_mode):
