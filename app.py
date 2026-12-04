@@ -103,6 +103,10 @@ def create_app(config=None):
     def invalid_data(error):
         return jsonify(error=str(error)), 400
 
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok"}, 200
+
     @app.get('/')
     def index():
         return render_template('index.html')
