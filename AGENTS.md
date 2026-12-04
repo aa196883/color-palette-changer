@@ -8,15 +8,17 @@ compatible with the same palette files and shared processing code.
 
 ## Architecture
 
-- `main.py`: argparse CLI for palette generation and image mapping.
+- `main.py`: single argparse CLI for palette generation, extraction, augmentation, and image mapping.
 - `app.py`: Flask app factory, REST API, uploads, drafts, and saved resources.
-- `templates/index.html`, `static/`: browser interface using plain JS and CSS.
-- `palette_generation.py`, `oklab.py`: seed normalization, palette stepping,
+- `frontend/templates/index.html`, `frontend/static/`: browser interface using plain JS and CSS.
+- `src/palette_generation.py`, `src/oklab.py`: seed normalization, palette stepping,
   and color-space conversions.
-- `palette.py`: validated immutable `Pallette` model (existing spelling).
-- `image_processing.py`: grayscale and OKlab cluster mappings and RGB output.
-- `image_mapping_cache.py`: persistent NumPy preprocessing cache.
-- `utils.py`: palette PNG/JSON serialization and loading.
+- `src/palette.py`: validated immutable `Pallette` model (existing spelling).
+- `src/image_processing.py`: grayscale and OKlab cluster mappings and RGB output.
+- `src/image_mapping_cache.py`: persistent NumPy preprocessing cache.
+- `src/utils.py`: palette PNG/JSON serialization and loading.
+- `src/palette_extraction.py`: image color extraction; exposed through `main.py --extract-palette`.
+- `src/openapi.py`: REST API contract served by Flask.
 - `tests/`: pytest coverage for the CLI, web API, generation, mapping, and cache.
 - `inputs/` and `assets/`: source images and committed examples. Generated
   `palettes/`, `outputs/`, and `.cache/` are ignored by Git.
@@ -64,10 +66,10 @@ The web interface runs at `http://127.0.0.1:5000`. For isolated web tests, use
   distinct palette indices. Rerolls can produce the same appearance.
 - Cache only image-dependent intermediates, never final palette assignments.
   CLI cache keys use image basename, mapping name, and palette size; they do
-  not detect changed image content. Web mapping bypasses this cache. Load
+  not detect changed image content. Web mapping also uses this cache. Load
   NumPy cache files with `allow_pickle=False`.
 - CLI paths are relative to the working directory; relative input image paths
-  resolve under `inputs/`. Web storage defaults to the directory of `app.py`.
+  resolve under `inputs/images/` for mapping and `inputs/palettes/` for extraction. Web storage defaults to the directory of `app.py`.
 - Web generation/mapping creates drafts in `.cache/web-drafts/`; explicit
   saves add them to the library. Uploads immediately become RGB PNG inputs.
   Saved resources survive restarts, and drafts do not expire automatically.
@@ -75,5 +77,4 @@ The web interface runs at `http://127.0.0.1:5000`. For isolated web tests, use
   and preserve upload/image limits. The server runs on localhost without debug.
 
 Keep changes focused, run relevant pytest coverage for behavior changes, and
-update the README when public commands or behavior change. See `README.md` for
-the full API, algorithms, and cache limitations.
+update the README when public commands or behavior change. See `README.md` for usage and deployment, and `/openapi.json` for the API contract.

@@ -5,7 +5,7 @@ import pytest
 from PIL import Image
 
 from app import create_app
-from palette_generation import generate_palette
+from src.palette_generation import generate_palette
 
 
 @pytest.fixture
@@ -143,8 +143,8 @@ def test_bad_palette_requests(client, payload):
 
 
 def test_complementary_generation_save_and_reroll(client, monkeypatch):
-    monkeypatch.setattr('palette_generation.random.choice', lambda choices: 'a')
-    monkeypatch.setattr('palette_generation.random.uniform', lambda low, high: (low + high) / 2)
+    monkeypatch.setattr('src.palette_generation.random.choice', lambda choices: 'a')
+    monkeypatch.setattr('src.palette_generation.random.uniform', lambda low, high: (low + high) / 2)
     identifier, data = generate(client, mode='complementary', seed='#336699', palette_size=4)
     assert data['colors'] == generate_palette('#336699', palette_size=4, mode='complementary')
     assert len(set(data['colors'])) > 1
@@ -154,7 +154,7 @@ def test_complementary_generation_save_and_reroll(client, monkeypatch):
     assert response.json == data
     response.close()
 
-    monkeypatch.setattr('palette_generation.random.choice', lambda choices: 'b')
+    monkeypatch.setattr('src.palette_generation.random.choice', lambda choices: 'b')
     _, rerolled = generate(client, mode='complementary', seed='#336699', palette_size=4)
     assert rerolled['colors'] != data['colors']
 

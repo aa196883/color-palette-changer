@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from image_processing import OKlabClustersImageMapping
+from src.image_processing import OKlabClustersImageMapping
 from main import build_parser, default_mapped_output_path, generate_palette_command, map_command
-from palette import Pallette
-from utils import load_palette_json
+from src.palette import Pallette
+from src.utils import load_palette_json
 
 
 def test_generate_palette_cli_inputs() -> None:

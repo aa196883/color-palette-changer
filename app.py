@@ -11,14 +11,16 @@ from flask import Flask, abort, jsonify, render_template, request, send_file, ur
 from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import HTTPException
 
-from image_processing import create_image_mapping, map_image_with_palette
-from openapi import openapi_document
-from palette_generation import augment_palette, generate_palette, generate_random_hex_color, normalize_hex_color
-from utils import load_palette_json, save_palette_outputs
+from src.image_processing import create_image_mapping, map_image_with_palette
+from src.openapi import openapi_document
+from src.palette_generation import augment_palette, generate_palette, generate_random_hex_color, normalize_hex_color
+from src.utils import load_palette_json, save_palette_outputs
 
 
 def create_app(config=None):
-    app = Flask(__name__)
+    frontend = Path(__file__).resolve().parent / "frontend"
+    app = Flask(__name__, template_folder=str(frontend / "templates"),
+                static_folder=str(frontend / "static"), static_url_path="/static")
     app.config.update(DATA_DIR=Path(__file__).parent, MAX_CONTENT_LENGTH=16 * 1024 * 1024,
                       MAX_IMAGE_PIXELS=4_000_000)
     app.config.update(config or {})

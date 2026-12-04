@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from image_processing import (
+from src.image_processing import (
     DesaturationImageMapping,
     OKlabClustersImageMapping,
     _map_cluster_labels_to_palette_indices,
@@ -10,7 +10,7 @@ from image_processing import (
     image_map_to_grayscale,
     map_image_with_palette,
 )
-from palette import Pallette
+from src.palette import Pallette
 
 
 def palette_data(palette_size: int) -> Pallette:
@@ -169,8 +169,8 @@ def test_map_image_with_palette_uses_cached_mapping(tmp_path, monkeypatch) -> No
     def fake_save_image_mapping(cache_key, image_map):
         raise AssertionError("cached mapping should not be regenerated")
 
-    monkeypatch.setattr("image_processing.load_image_mapping", fake_load_image_mapping)
-    monkeypatch.setattr("image_processing.save_image_mapping", fake_save_image_mapping)
+    monkeypatch.setattr("src.image_processing.load_image_mapping", fake_load_image_mapping)
+    monkeypatch.setattr("src.image_processing.save_image_mapping", fake_save_image_mapping)
 
     map_image_with_palette(
         input_image=image_path,
@@ -201,8 +201,8 @@ def test_map_image_with_palette_saves_generated_mapping_on_cache_miss(tmp_path, 
         saved["cache_key"] = cache_key
         saved["image_map"] = image_map.copy()
 
-    monkeypatch.setattr("image_processing.load_image_mapping", fake_load_image_mapping)
-    monkeypatch.setattr("image_processing.save_image_mapping", fake_save_image_mapping)
+    monkeypatch.setattr("src.image_processing.load_image_mapping", fake_load_image_mapping)
+    monkeypatch.setattr("src.image_processing.save_image_mapping", fake_save_image_mapping)
 
     map_image_with_palette(
         input_image=image_path,
@@ -236,8 +236,8 @@ def test_cached_grayscale_intermediate_is_reused_for_same_palette_size(tmp_path,
     def fake_save_image_mapping(cache_key, image_map):
         cache[cache_key] = image_map.copy()
 
-    monkeypatch.setattr("image_processing.load_image_mapping", fake_load_image_mapping)
-    monkeypatch.setattr("image_processing.save_image_mapping", fake_save_image_mapping)
+    monkeypatch.setattr("src.image_processing.load_image_mapping", fake_load_image_mapping)
+    monkeypatch.setattr("src.image_processing.save_image_mapping", fake_save_image_mapping)
 
     map_image_with_palette(
         input_image=image_path,
@@ -278,8 +278,8 @@ def test_cached_oklab_cluster_intermediate_is_reused_for_same_palette_size(tmp_p
     def fake_save_image_mapping(cache_key, image_map):
         cache[cache_key] = image_map.copy()
 
-    monkeypatch.setattr("image_processing.load_image_mapping", fake_load_image_mapping)
-    monkeypatch.setattr("image_processing.save_image_mapping", fake_save_image_mapping)
+    monkeypatch.setattr("src.image_processing.load_image_mapping", fake_load_image_mapping)
+    monkeypatch.setattr("src.image_processing.save_image_mapping", fake_save_image_mapping)
 
     map_image_with_palette(
         input_image=image_path,

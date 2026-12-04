@@ -5,8 +5,8 @@ import sys
 import pytest
 from PIL import Image
 
-from palette_extraction import extract_palette
-from utils import load_palette_json
+from src.palette_extraction import extract_palette
+from src.utils import load_palette_json
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_seaside_extracts_five_original_colors(seaside):
 def test_seaside_command_exports_compatible_palette(seaside, tmp_path):
     root = Path(__file__).resolve().parents[1]
     output = tmp_path / "extracted.png"
-    subprocess.run([sys.executable, str(root / "palette_extraction.py"), seaside.name,
+    subprocess.run([sys.executable, str(root / "main.py"), "--extract-palette", "--input-image", seaside.name,
                     "-o", str(output)], cwd=root, check=True, capture_output=True)
     palette = load_palette_json(output.with_suffix(".json"))
     assert palette.palette_size == 5
@@ -53,3 +53,19 @@ def test_transparent_pixels_are_ignored(tmp_path):
     Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(path)
     with pytest.raises(ValueError, match="visible pixel"):
         extract_palette(path)
+
+
+@pytest.mark.parametrize("absolute", [False, True])
+def test_extraction_cli_from_another_working_directory(tmp_path, absolute):
+    root = Path(__file__).resolve().parents[1]
+    source = tmp_path / "inputs" / "palettes" / "sample.png"
+    source.parent.mkdir(parents=True)
+    Image.new("RGB", (2, 2), (255, 0, 0)).save(source)
+    subprocess.run(
+        [sys.executable, str(root / "main.py"), "--extract-palette",
+         "--input-image", str(source) if absolute else source.name],
+        cwd=tmp_path, check=True, capture_output=True,
+    )
+    output = tmp_path / "palettes" / "sample.png"
+    assert output.is_file()
+    assert list(load_palette_json(output.with_suffix(".json")).colors) == ["#ff0000"]

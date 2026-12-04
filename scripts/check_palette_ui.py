@@ -8,7 +8,7 @@ from threading import Thread
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import create_app
-from utils import save_palette_outputs
+from src.utils import save_palette_outputs
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 

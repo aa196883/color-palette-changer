@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import re
 
-from oklab import oklab_to_rgb, rgb_to_oklab
+from src.oklab import oklab_to_rgb, rgb_to_oklab
 
 
 HEX_COLOR_RE = re.compile(r"^#?([0-9a-fA-F]{6})$")

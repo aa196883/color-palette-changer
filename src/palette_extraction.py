@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from oklab import rgb_array_to_oklab
-from utils import save_palette_outputs
+from src.oklab import rgb_array_to_oklab
 
 
 # Euclidean OKlab distance: increase to group more colors, decrease for detail.
@@ -42,24 +40,3 @@ def extract_palette(image_path: str | Path) -> list[str]:
         distances_squared = np.sum((points - points[index]) ** 2, axis=1)
         remaining &= distances_squared > COLOR_DISTANCE_THRESHOLD ** 2
     return palette
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_image", type=Path,
-                        help="Filename under inputs/palettes/, or an absolute path.")
-    parser.add_argument("-o", "--output", type=Path,
-                        help="Output PNG path (default: palettes/{input_stem}.png).")
-    args = parser.parse_args()
-    source = Path("inputs/palettes") / args.input_image
-    output = args.output or Path("palettes") / f"{source.stem}.png"
-    try:
-        palette = extract_palette(source)
-        png, metadata = save_palette_outputs(palette, palette[0], len(palette), output)
-    except (OSError, ValueError) as error:
-        parser.error(str(error))
-    print(f"Extracted {len(palette)} colors. Saved to {png} and {metadata}")
-
-
-if __name__ == "__main__":
-    main()

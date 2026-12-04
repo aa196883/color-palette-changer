@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from image_processing import DEFAULT_IMAGE_MAPPING_NAME, create_image_mapping, image_mapping_names, map_image_with_palette
-from palette_generation import augment_palette, generate_palette, generate_random_hex_color, normalize_hex_color
-from utils import load_palette_json, save_palette_outputs
+from src.image_processing import DEFAULT_IMAGE_MAPPING_NAME, create_image_mapping, image_mapping_names, map_image_with_palette
+from src.palette_generation import augment_palette, generate_palette, generate_random_hex_color, normalize_hex_color
+from src.palette_extraction import extract_palette
+from src.utils import load_palette_json, save_palette_outputs
 
 
 def positive_int(value: str) -> int:
@@ -50,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Map an input image to a palette JSON using the default posterisation technique.",
     )
+
+    mode.add_argument("--extract-palette", action="store_true",
+                      help="Extract image colors as a PNG preview and JSON palette.")
 
     parser.add_argument(
         "--mode",
@@ -117,7 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--input-image",
         type=Path,
         default=None,
-        help="Input image path relative to inputs/images/ (or an absolute path), used with --map.",
+        help="Image path relative to inputs/images/ for --map or inputs/palettes/ for --extract-palette; absolute paths also work.",
     )
     parser.add_argument(
         "--palette",
@@ -266,6 +270,19 @@ def map_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> No
         )
 
 
+def extract_palette_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
+    if args.input_image is None:
+        parser.error("--extract-palette requires --input-image")
+    source = Path("inputs/palettes") / args.input_image
+    output = args.output or Path("palettes") / f"{source.stem}.png"
+    try:
+        palette = extract_palette(source)
+        png, metadata = save_palette_outputs(palette, palette[0], len(palette), output)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(f"Extracted {len(palette)} colors. Saved to {png} and {metadata}")
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -274,6 +291,8 @@ def main() -> None:
         generate_palette_command(args, parser)
     elif args.palette_augmentation:
         augment_palette_command(args, parser)
+    elif args.extract_palette:
+        extract_palette_command(args, parser)
     elif args.map:
         map_command(args, parser)
 

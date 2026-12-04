@@ -1,6 +1,6 @@
 import numpy as np
 
-from image_mapping_cache import (
+from src.image_mapping_cache import (
     image_mapping_cache_key,
     image_mapping_cache_path,
     load_image_mapping,

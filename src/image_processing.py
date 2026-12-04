@@ -9,10 +9,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from image_mapping_cache import image_mapping_cache_key, load_image_mapping, save_image_mapping
-from oklab import rgb_array_to_oklab
-from palette import Pallette
-from palette_generation import hex_to_rgb
+from src.image_mapping_cache import image_mapping_cache_key, load_image_mapping, save_image_mapping
+from src.oklab import rgb_array_to_oklab
+from src.palette import Pallette
+from src.palette_generation import hex_to_rgb
 
 
 # Quantizing in OKlab merges colors that are visually indistinguishable before

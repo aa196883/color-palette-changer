@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from palette_generation import generate_palette, normalize_hex_color
+from src.palette_generation import generate_palette, normalize_hex_color
 
 
 def test_generate_palette_returns_requested_size() -> None:
@@ -34,14 +34,14 @@ def test_complementary_samples_cover_axis_with_random_offset(monkeypatch, size, 
         assert low <= value <= high
         return value
 
-    monkeypatch.setattr("palette_generation.random.choice", lambda choices: axis)
-    monkeypatch.setattr("palette_generation.random.uniform", uniform)
+    monkeypatch.setattr("src.palette_generation.random.choice", lambda choices: axis)
+    monkeypatch.setattr("src.palette_generation.random.uniform", uniform)
 
     def capture(sample):
         samples.append(sample)
         return (0.5, 0.5, 0.5)
 
-    monkeypatch.setattr("palette_generation.oklab_to_rgb", capture)
+    monkeypatch.setattr("src.palette_generation.oklab_to_rgb", capture)
     colors = generate_palette("#336699", palette_size=size, mode="complementary")
     points = np.array(samples)
     assert len(colors) == size
@@ -61,14 +61,14 @@ def test_complementary_samples_cover_axis_with_random_offset(monkeypatch, size, 
 
 
 def test_complementary_ignores_steps_and_uses_random_direction(monkeypatch):
-    monkeypatch.setattr("palette_generation.random.choice", lambda choices: "a")
-    monkeypatch.setattr("palette_generation.random.uniform", lambda low, high: 0.0)
+    monkeypatch.setattr("src.palette_generation.random.choice", lambda choices: "a")
+    monkeypatch.setattr("src.palette_generation.random.uniform", lambda low, high: 0.0)
     horizontal = generate_palette("#336699", palette_size=4, mode="complementary")
     assert horizontal == generate_palette(
         "#336699", lightness_step=0.2, green_red_step=-0.1,
         blue_yellow_step=0.3, palette_size=4, mode="complementary",
     )
-    monkeypatch.setattr("palette_generation.random.choice", lambda choices: "b")
+    monkeypatch.setattr("src.palette_generation.random.choice", lambda choices: "b")
     assert horizontal != generate_palette("#336699", palette_size=4, mode="complementary")
 
 

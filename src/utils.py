@@ -7,8 +7,8 @@ import struct
 import zlib
 from pathlib import Path
 
-from palette import Pallette
-from palette_generation import hex_to_rgb
+from src.palette import Pallette
+from src.palette_generation import hex_to_rgb
 
 
 def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
