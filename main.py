@@ -8,6 +8,7 @@ from pathlib import Path
 from src.image_processing import DEFAULT_IMAGE_MAPPING_NAME, create_image_mapping, image_mapping_names, map_image_with_palette
 from src.palette_generation import augment_palette, generate_palette, generate_random_hex_color, normalize_hex_color
 from src.palette_extraction import extract_palette
+from src.palette_scraping import scrape_palettes
 from src.utils import load_palette_json, save_palette_outputs
 
 
@@ -54,6 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     mode.add_argument("--extract-palette", action="store_true",
                       help="Extract image colors as a PNG preview and JSON palette.")
+    mode.add_argument("--scrape-palettes", action="store_true",
+                      help="Download Lospec palettes of exactly -p colors and extract PNG/JSON outputs.")
+    parser.add_argument("--limit", type=positive_int,
+                        help="Maximum Lospec results to process, including existing files (default: all).")
 
     parser.add_argument(
         "--mode",
@@ -115,7 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--palette-size",
         type=positive_int,
         default=None,
-        help="Number of colors to generate. Defaults to 5.",
+        help="Number of colors to generate (default: 5), or required exact size for --scrape-palettes.",
     )
     parser.add_argument(
         "--input-image",
@@ -145,7 +150,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Output path. Defaults to palettes/palette.png for --generate-palette and "
-            "outputs/{input_image}--{palette}--{image_mapping}.png for --map."
+            "outputs/{input_image}--{palette}--{image_mapping}.png for --map. "
+            "For --scrape-palettes, an output directory (default: palettes/)."
         ),
     )
     parser.add_argument(
@@ -287,7 +293,16 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
 
-    if args.generate_palette:
+    if args.scrape_palettes:
+        if args.palette_size is None:
+            parser.error("--scrape-palettes requires --palette-size")
+        try:
+            stats = scrape_palettes(args.palette_size, limit=args.limit,
+                                    output_dir=args.output or Path("palettes"))
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print("Lospec: " + ", ".join(f"{key}={value}" for key, value in stats.items()))
+    elif args.generate_palette:
         generate_palette_command(args, parser)
     elif args.palette_augmentation:
         augment_palette_command(args, parser)

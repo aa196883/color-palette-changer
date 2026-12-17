@@ -11,7 +11,7 @@ from src.oklab import rgb_array_to_oklab
 
 
 # Euclidean OKlab distance: increase to group more colors, decrease for detail.
-COLOR_DISTANCE_THRESHOLD = 0.005
+COLOR_DISTANCE_THRESHOLD = 0.0005
 
 
 def extract_palette(image_path: str | Path) -> list[str]:

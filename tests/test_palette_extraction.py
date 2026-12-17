@@ -38,11 +38,14 @@ def test_seaside_command_exports_compatible_palette(seaside, tmp_path):
         assert preview.size == (600, 120)
 
 
-def test_similar_colors_group_but_small_distinct_regions_remain(tmp_path):
+def test_similar_colors_group_but_small_distinct_regions_remain(tmp_path, monkeypatch):
     path = tmp_path / "colors.png"
     image = Image.new("RGB", (10, 1))
     image.putdata([(200, 20, 20)] * 6 + [(201, 21, 21)] * 3 + [(0, 0, 255)])
     image.save(path)
+    monkeypatch.setattr("src.palette_extraction.COLOR_DISTANCE_THRESHOLD", 0.0005)
+    assert extract_palette(path) == ["#c81414", "#c91515", "#0000ff"]
+    monkeypatch.setattr("src.palette_extraction.COLOR_DISTANCE_THRESHOLD", 0.005)
     assert extract_palette(path) == ["#c81414", "#0000ff"]
 
 

@@ -23,6 +23,29 @@ les palettes, puis de recolorer les images. Contrat API : `/openapi.json`.
 
 ## CLI
 
+Collecter les palettes Lospec de 16 couleurs et extraire leurs PNG + JSON :
+
+```sh
+python main.py --scrape-palettes -p 16
+# Limiter aux 100 premiers resultats du tri Default :
+python main.py --scrape-palettes -p 16 --limit 100
+```
+
+La collecte utilise le filtre de taille exacte et le tri `Default` de Lospec,
+avec pagination jusqu'a epuisement par defaut. Les PNG sources sont conserves
+dans `inputs/palettes/lospec/`, sous leur identifiant Lospec lisible (par exemple
+`sweetie-16.png`, sans suffixe `-1x`). Aucun index n'est cree. Les apercus et JSON
+extraits sont ecrits dans `palettes/` ; `-o` permet de choisir un autre dossier.
+Les chemins sont relatifs au repertoire courant.
+
+Une relance ignore les PNG deja telecharges et les exports PNG/JSON complets,
+mais reconstruit les exports manquants. La limite compte aussi les fichiers
+deja presents. Aucune suppression automatique n'est effectuee. Les requetes
+sont espacees et les erreurs reseau temporaires sont retentees ; une erreur
+persistante arrete la commande, qui peut etre relancee. La route de recherche
+Lospec est interne au site et peut evoluer. L'extraction partage le traitement
+existant : elle peut fusionner des couleurs proches et changer leur ordre.
+
 G?n?rer une palette (PNG et JSON) :
 
 ```sh
